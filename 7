@@ -1,0 +1,82 @@
+ClientSide Program
+import java.net.*;
+import java.io.*;
+import java.util.*;
+publicclass SocketClient
+{
+publicstaticvoidmain( Stringargs[] )throwsException
+{
+Scannerin=newScanner(System.in);
+/*Createsocket atclientside*/
+SocketclientSocket=newSocket("127.0.0.1",4000);
+System.out.println("****Client side****");
+/*Readingthefilenamefromkeyboard.*/
+System.out.println("Enterthefilenametotransfer");
+String fname = in.nextLine();
+/*Sendingthefilenametoserver.UsesPrintWritertowritefilenametooutputstream*/
+OutputStreamostream=clientSocket.getOutputStream();
+PrintWriterpwrite = new PrintWriter(ostream, true);
+pwrite.println(fname);
+/*Receivingthecontentsfromserver.Usesinputstream*/
+InputStreamistream=clientSocket.getInputStream();
+BufferedReadersocketRead=newBufferedReader(newInputStreamReader(istream));
+System.out.println("Contents of the file " + fname + " are");
+Stringstr;
+while((str=socketRead.readLine())!= null)
+/*Reading line-by-line*/
+{
+System.out.println(str);
+}
+pwrite.close();
+socketRead.close();
+}
+}
+ServerSideProgram
+import java.net.*;
+import java.io.*;
+publicclass SocketServer
+{
+publicstaticvoidmain(Stringargs[])throwsException
+{
+/*Createasocket at serverside*/
+
+ServerSocketservSocket=newServerSocket(4000);
+System.out.println("****Server Side****");
+System.out.println("Serverreadyforconnection");
+/*Accepttheconnectionwithport:4000*/
+SocketconnSock= servSocket.accept();
+System.out.println("Connectionissuccessfulandreadyforfiletransfer");
+/*Readingthefilenamefromclient usingconnectionsocket */
+InputStreamistream=connSock.getInputStream();
+BufferedReaderfileRead=newBufferedReader(newInputStreamReader(istream));
+String fname = fileRead.readLine();
+FilefileName=new File(fname);
+/*Keepingoutputstreamreadytosendthecontents*/
+OutputStreamostream = connSock.getOutputStream( );
+PrintWriterpwrite = new PrintWriter(ostream, true);
+/*Iffileexistsreadthecontentsoffileandsendto theclient*/
+if(fileName.exists())
+{
+BufferedReadercontentRead=newBufferedReader(newFileReader(fname));
+System.out.println("Writing file Contents to the socket");
+Stringstr;
+while((str=contentRead.readLine())!=null)
+/*Readingline-by-linefromfile*/
+{
+/*Sendingeach line totheclient*/
+pwrite.println(str);
+}
+contentRead.close();
+}
+else
+{
+System.out.println("Requestedfiledoesnotexist");
+Stringmsg="Requestedfiledoesnotexistatserverside";
+pwrite.println(msg);
+}
+connSock.close();
+servSocket.close(); /*Closenetworksockets*/
+fileRead.close();
+pwrite.close();
+}
+}
