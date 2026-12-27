@@ -1,0 +1,77 @@
+importjava.util.Scanner;
+public class CRCDemo
+{
+staticString msg;
+staticStringgenPoly="10001000000100001";
+//staticStringgenPoly="1101";
+staticchar t[]=newchar[128];/*Arrayformessageappendedwithchecksum*/
+staticcharcs[]=newchar[128];/*Temporaryarrayforchecksumcalculation*/
+staticchar g[] = new char[128]; /* Array to store generator polynomial */
+staticintmlen,glen,x,c,flag=0,test;
+publicstaticvoidmain(String[]args)
+{
+Scannerin=newScanner(System.in);
+System.out.println("Enterthemessagetobetransferred");
+msg = in.nextLine();
+mlen=msg.length();/*Lengthoftheoriginalmessage*/
+for(inti=0;i<mlen;i++)
+t[i] = msg.charAt(i);
+
+System.out.println("PredefinedGeneratorPolynomialis:"+genPoly); g =
+genPoly.toCharArray();
+glen=genPoly.length();/*Length ofGeneratorPolynomial */
+for(x=mlen;x<(mlen+glen-1);x++)
+t[x] = '0';
+System.out.println("Zeroextendedmessageis:"+newString(t)); crc();
+/* Checksum computation */
+System.out.println("CheckSumis:"+newString(cs));
+/*Subtractthechecksumfromzeroextendedmessagewhichmeans we do
+simple "XORing" */
+for(x=mlen;x<mlen+glen-1;x++)
+t[x] = cs[x-mlen];
+4. Develop a program for error detecting code using CRC-CCITT (16- bits).
+
+
+System.out.println("Finalcodewordgeneratedis:"+newString(t));
+System.out.println("\n\nTest Error detection 1(yes) 0(no) ? : ");test
+= in.nextInt();
+if(test==1)
+{
+System.out.println("Enterpositionwhereerroristoinserted:"); x =
+in.nextInt();
+t[x]=(t[x]=='0')?'1':'0';
+System.out.println("Errorneousdata:"+newString(t));
+}
+crc();// computationatreceiverside
+for(x=0;x<(glen-1);x++)
+{
+if(cs[x]=='1')
+{
+flag=1;
+break;
+}
+}
+if(flag==1)
+System.out.println("Errorwasdetectedduringtransfer");
+else
+System.out.println("NoErrorDetectedduringtransfer");
+}
+publicstaticvoidcrc()
+{
+for(x=0;x<glen;x++)
+cs[x] = t[x];
+do
+{
+if(cs[0]=='1')
+xor();
+for(c=0;c<glen-1; c++)
+{
+cs[c] = cs[c+1];
+}
+cs[c] =t[x++];
+}while(x<=mlen+glen-1);
+}
+publicstaticvoidxor()
+{
+for(c=1;c<glen;c++)
+cs[c] =((cs[c]==g[c])?'0': '1');}
