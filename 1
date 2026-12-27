@@ -1,0 +1,99 @@
+s1.awk
+BEGIN{
+count=0;
+}
+{
+
+}
+END{
+}
+event=$1;
+if(event== "d"){count++;}
+
+printf("\nNumberofpacketsdropped is:%d\n",count);
+1.Simulate a three nodes point –to point network with duplex linksbetween them.Set the
+queue size and vary the bandwidth and find the number of papackets dropped.
+
+Computer Networks
+
+Dept of CSE Page 3
+s1.tcl
+#createnew simulationinstance
+setns[newSimulator]
+#opentracefile
+settracefile[opens1.trw]
+$nstrace-all$tracefile
+#opennam:animationfile
+setnamfile[opens1.nam w]
+$nsnamtrace-all$namfile
+#definefinishproceduretoperform attheendofsimulation
+procfinish{}{
+globalns tracefilenamfile
+$nsflush-trace
+#dump alltracesandclose files
+close$tracefile
+close $namfile
+#executenamanimation file
+execnams1.nam &
+#executeawkfile inbackground
+execawk-fs1.awks1.tr& exit
+0
+}
+#create 3 nodes
+setn0[$nsnode]
+setn1[$nsnode]
+setn2[$nsnode]
+#createlabels
+$n0label"TCPSource"
+$n2label"TCPSink"
+#set color
+$nscolor1red
+#createlinkbetweennodes/create topology
+$nsduplex-link$n0$n11Mb10msDropTail
+$nsduplex-link$n1$n21Mb10msDropTail
+#setqueuesizeofNpacketsbetween n1andn2
+$nsqueue-limit$
+
+
+
+#createTCPagent and attachtonode0
+settcp[newAgent/TCP]
+$nsattach-agent$n0$tcp
+#createTCPsink agentand attach tonode 2
+settcpsink[new Agent/TCPSink]
+$nsattach-agent$n2$tcpsink
+#createtraffic:FTP:createFTPsourceagentontop ofTCPandattachtoTCPagent
+setftp[new Application/FTP]
+$ftpattach-agent$tcp
+
+#connectTCPagent withTCPsink agent
+$nsconnect$tcp$tcpsink
+#set the color
+$tcpset class_1
+#scheduleevents
+$nsat0.2 "$ftpstart"
+$nsat2.5 "$ftpstop"
+$nsat3.0"finish"
+$nsrun
+
+
+
+Output
+#gedit s1.tcl
+#sudonss1.tcl
+Numberofpacketsdroppedis:0
+#gedit s1graph
+s1graph
+0.25 0
+0.50 0
+0.75 0
+1.00 0
+1.25 9
+1.50 12
+1.75 15
+2.00 13
+
+Computer Networks
+
+Dept of CSE Page 5
+#xgraph-x"Bandwidth(Mbps)"-y"Noofpacketsdropped"-t"Performance analysis"s1graph
