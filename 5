@@ -1,0 +1,41 @@
+import java.util.Arrays;
+public class SlidingWindowProtocol {
+private int windowSize;
+private int[] frames;
+private boolean[] ack;
+public SlidingWindowProtocol(int windowSize, int frameCount) {
+this.windowSize = windowSize;
+this.frames = new int[frameCount];
+this.ack = new boolean[frameCount];
+for (int i = 0; i &lt; frameCount; i++) {
+frames[i] = i;
+ack[i] = false;
+}
+}
+public void sendFrames() {
+int sendIndex = 0;
+while (sendIndex &lt; frames.length) {
+for (int i = 0; i &lt; windowSize &amp;&amp; (sendIndex + i) &lt; frames.length; i++) {
+System.out.println(&quot;Sending frame: &quot; + frames[sendIndex + i]);
+}
+for (int i = 0; i &lt; windowSize &amp;&amp; (sendIndex + i) &lt; frames.length; i++) {
+ack[sendIndex + i] = receiveAck(sendIndex + i);
+}
+while (sendIndex &lt; frames.length &amp;&amp; ack[sendIndex]) {
+sendIndex++;
+}
+}
+}
+private boolean receiveAck(int frame) {
+// Simulate acknowledgment reception
+System.out.println(&quot;Receiving ack for frame: &quot; + frame);
+return true; // Assume ack is always received for simplicity
+}
+public static void main(String[] args) {
+int windowSize = 4;
+int frameCount = 10;
+SlidingWindowProtocol swp = new SlidingWindowProtocol(windowSize, frameCount);
+swp.sendFrames();
+}
+
+}
