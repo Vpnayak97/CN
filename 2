@@ -1,0 +1,92 @@
+s2.awk
+BEGIN {
+count=0;
+}
+{
+
+}
+END{
+}
+event=$1;
+if(event=="d"){ count++;}
+
+printf("Noofpackets dropped:%d\n",count);
+}
+
+s2.tcl
+set ns [new Simulator]
+setnamfile[opens2.namw]
+$nsnamtrace-all$namfile
+settracefile[opens2.trw]
+$nstrace-all$tracefile
+procfinish{}{
+globalnsnamfiletracefile
+$ns flush-trace
+close $namfile
+close $tracefile
+execnams2.nam&
+execawk-fs2.awks2.tr& exit
+0
+}
+Set n0[$nsnode]
+set n1[$nsnode]
+set n2[$nsnode]
+set n3[$nsnode]
+set n4[$nsnode]
+set n5[$nsnode]
+set n6[$nsnode]
+
+$nsduplex-link$n1$n01Mb10msDropTail
+$nsduplex-link$n2$n01Mb10msDropTail
+$nsduplex-link $n3$n0 1.75Mb20ms DropTail
+$nsduplex-link$n4$n01Mb10msDropTail
+$nsduplex-link$n5$n01Mb10msDropTail
+$nsduplex-link$n6$n01Mb10msDropTail
+
+$nsduplex-link-op$n0$n1orientright
+$nsduplex-link-op$n0$n2orientleft
+$nsduplex-link-op$n0$n3orientright-up
+$nsduplex-link-op$n0$n4orientright-down
+$nsduplex-link-op$n0$n5orientleft-up
+$nsduplex-link-op$n0$n6orientleft-down
+Agent/Pinginstprocrecv{fromrtt}{
+$selfinstvar node_
+puts"node[$node_id] received ping answerfrom$fromwithround-trip-time$rttms"
+}
+
+
+
+setp1[newAgent/Ping]
+setp2[newAgent/Ping]
+setp3[newAgent/Ping]
+setp4[newAgent/Ping]
+setp5[newAgent/Ping]
+setp6[newAgent/Ping]
+$nsattach-agent$n1 $p1
+$nsattach-agent$n2 $p2
+$nsattach-agent$n3 $p3
+$nsattach-agent$n4 $p4
+$nsattach-agent$n5 $p5
+$nsattach-agent$n6 $p6
+$nsqueue-limit$n0$n41
+$nsqueue-limit$n0$n5 2
+$nsqueue-limit$n0$n6 2
+$nsconnect$p1$p4
+$nsconnect$p2$p5
+$nsconnect$p3$p6
+$nsat0.2"$p1send"
+$nsat0.4"$p2send"
+$nsat0.6"$p3send"
+$nsat1.0"$p4send"
+$nsat1.2"$p5send"
+$nsat1.4"$p6send"
+$nsat2.0"finish"
+$nsrun
+
+Output
+#gedit s2.tcl
+#sudonss2.tcl
+node2receivedpinganswerfrom5withround-trip-time42.0ms.
+node3receivedpinganswerfrom6withround-trip-time61.6ms.
+node5receivedpinganswerfrom2withround-trip-time42.0ms.
+node6 received ping answerfrom3 with round-trip-time61.6ms.
